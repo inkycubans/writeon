@@ -34,6 +34,16 @@ const MAX_OUTPUT      = 4000;     // tak för svarets längd (tokens)
 const RATE_LIMIT      = 40;       // anrop per användare …
 const RATE_WINDOW_MS  = 10 * 60 * 1000;  // … per 10 minuter
 
+// Gratiskonton (alla som inte står i ALLOWED_EMAILS): några frågor i månaden till Redaktören.
+const FREE_MONTHLY       = Number.isFinite(Number(process.env.FREE_MONTHLY_QUOTA)) && process.env.FREE_MONTHLY_QUOTA !== undefined && process.env.FREE_MONTHLY_QUOTA !== '' ? Number(process.env.FREE_MONTHLY_QUOTA) : 20;
+const FREE_GLOBAL_DAILY  = Number(process.env.FREE_GLOBAL_DAILY) || 300;       // nödbroms: gratisfrågor per dygn, alla konton tillsammans
+const FREE_MAX_INPUT     = Number(process.env.FREE_MAX_INPUT_CHARS) || 60000;  // ca 15 000 ord, alltså en scen eller ett kapitel, inte hela boken
+const FREE_MAX_OUTPUT    = 1500;
+const quota = require('./quota').create({
+  dir: process.env.DATA_DIR || path.join(__dirname, '.data'),
+  monthly: FREE_MONTHLY, globalDaily: FREE_GLOBAL_DAILY,
+});
+
 // ── Hjälpfunktion: POST med JSON via Nodes inbyggda https ───────────────────
 function postJSON(url, headers, body) {
   return new Promise((resolve, reject) => {
@@ -93,8 +103,10 @@ app.get('/api/ai/status', async (req, res) => {
     const email = await verifyUser(req);
     if (email) {
       out.signedIn = true;
-      out.allowed = !ALLOWED_EMAILS.length || ALLOWED_EMAILS.includes(email);
-      out.opus = out.allowed && OPUS_EMAILS.includes(email);
+      const unlimited = ALLOWED_EMAILS.includes(email);
+      out.allowed = true;
+      out.opus = unlimited && OPUS_EMAILS.includes(email);
+      if (!unlimited) out.quota = quota.status(email);
     }
   } catch (e) {}
   res.json(out);
@@ -103,13 +115,14 @@ app.get('/api/ai/status', async (req, res) => {
 // ── AI-anrop ────────────────────────────────────────────────────────────────
 // Body: { system?: string, messages: [{role:'user'|'assistant', content:string}], model?: 'sonnet'|'opus', max_tokens?: number }
 app.post('/api/ai', async (req, res) => {
+  let email = null, reserved = false;
   try {
     if (!ANTHROPIC_API_KEY) return res.status(503).json({ error: 'AI är inte kopplad ännu (ANTHROPIC_API_KEY saknas på servern).' });
 
-    const email = await verifyUser(req);
+    email = await verifyUser(req);
     if (!email) return res.status(401).json({ error: 'Du behöver vara inloggad för att använda AI.' });
-    if (ALLOWED_EMAILS.length && !ALLOWED_EMAILS.includes(email)) return res.status(403).json({ error: 'Kontot har inte tillgång till AI.' });
     if (rateLimited(email)) return res.status(429).json({ error: 'För många AI-anrop på kort tid. Vänta några minuter.' });
+    const unlimited = ALLOWED_EMAILS.includes(email);
 
     const { system, messages, model, max_tokens } = req.body || {};
     if (!Array.isArray(messages) || !messages.length) return res.status(400).json({ error: 'Inget att skicka.' });
@@ -119,12 +132,20 @@ app.post('/api/ai', async (req, res) => {
     if (!clean.length || clean[0].role !== 'user') return res.status(400).json({ error: 'Första meddelandet måste komma från användaren.' });
     const size = clean.reduce((s, m) => s + m.content.length, 0) + (typeof system === 'string' ? system.length : 0);
     if (size > MAX_INPUT_CHARS) return res.status(413).json({ error: 'Texten är för lång för ett AI-anrop.' });
+    if (!unlimited) {
+      if (size > FREE_MAX_INPUT) return res.status(413).json({ error: 'Det här är för stort för ett gratiskonto, till exempel hela boken på en gång. Prova en enskild scen.' });
+      const q = quota.reserve(email);
+      if (!q.ok) return res.status(429).json({ error: q.reason === 'user'
+        ? 'Du har använt dina gratisfrågor för den här månaden. De nollställs den 1:a nästa månad.'
+        : 'Gratisfrågorna är slut för i dag. Försök igen i morgon.' });
+      reserved = true;
+    }
 
     // Opus bara för konton i OPUS_EMAILS — alla andra får Sonnet
     const wantOpus = model === 'opus' && OPUS_EMAILS.includes(email);
     const body = {
       model: wantOpus ? MODELS.opus : MODELS.sonnet,
-      max_tokens: Math.max(100, Math.min(Number(max_tokens) || 2000, MAX_OUTPUT)),
+      max_tokens: Math.max(100, Math.min(Number(max_tokens) || 2000, unlimited ? MAX_OUTPUT : FREE_MAX_OUTPUT)),
       messages: clean,
     };
     if (typeof system === 'string' && system.trim()) body.system = system;
@@ -133,14 +154,17 @@ app.post('/api/ai', async (req, res) => {
       { 'x-api-key': ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' }, body);
 
     if (r.status !== 200 || !r.json) {
+      if (reserved) quota.refund(email);
       const msg = (r.json && r.json.error && r.json.error.message) || ('Fel från Claude (' + r.status + ')');
       console.error('[AI] Fel', r.status, msg);
       return res.status(502).json({ error: msg });
     }
     const text = (r.json.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
     console.log('[AI]', email, body.model, 'in', r.json.usage && r.json.usage.input_tokens, 'ut', r.json.usage && r.json.usage.output_tokens);
-    res.json({ text, model: r.json.model, tier: wantOpus ? 'opus' : 'sonnet', usage: r.json.usage || null, stop_reason: r.json.stop_reason });
+    res.json({ text, model: r.json.model, tier: wantOpus ? 'opus' : 'sonnet', usage: r.json.usage || null, stop_reason: r.json.stop_reason,
+      quota: unlimited ? null : quota.status(email) });
   } catch (e) {
+    if (reserved && email) quota.refund(email);
     console.error('[AI] Serverfel', e);
     res.status(500).json({ error: 'Serverfel: ' + e.message });
   }
