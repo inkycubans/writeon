@@ -20,6 +20,14 @@ app.use((req, res, next) => {
   return res.redirect(301, 'https://' + CANONICAL_HOST + req.originalUrl);
 });
 
+// Sökmotorer: sätt Railway-variabeln NOINDEX=1 så spärras sajten för Google m.fl. (header + robots.txt).
+// Ta bort variabeln när sajten ska gå att hitta.
+const NOINDEX = /^(1|true|ja)$/i.test((process.env.NOINDEX || '').trim());
+app.use((req, res, next) => { if (NOINDEX) res.set('X-Robots-Tag', 'noindex, nofollow'); next(); });
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain').send(NOINDEX ? 'User-agent: *\nDisallow: /\n' : 'User-agent: *\nAllow: /\n');
+});
+
 // ── Inställningar (Railway → Variables) ─────────────────────────────────────
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY || '';
 const FIREBASE_WEB_KEY  = process.env.FIREBASE_WEB_API_KEY || 'AIzaSyC_q5vcLW1MvXxgythlXcEasw9uI-ICEPE'; // publik webbnyckel
