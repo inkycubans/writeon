@@ -205,7 +205,9 @@ app.get('/api/preview', async (req, res) => {
 });
 
 // ── Appen ───────────────────────────────────────────────────────────────────
-app.use(express.static(path.join(__dirname)));
+// Bara bilderna delas ut som filer. Resten av repot (loggar, kod) är inte publikt.
+app.use('/bilder', express.static(path.join(__dirname, 'bilder')));
+app.use('/bilder', (req, res) => res.sendStatus(404));
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
