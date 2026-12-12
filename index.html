@@ -5640,14 +5640,9 @@
     const m = document.getElementById('vyPages'); if (m) m.textContent = (pgOn() ? '✓ ' : '') + asstL('Visa sidgränser', 'Show page breaks');
   }
   function pgHeight(doc) {
-    const area = doc.querySelector('.scene-writing-area'); if (!area) return 0;
-    const cs = getComputedStyle(area), f = parseFloat(cs.fontSize) || 16;
-    let lh = parseFloat(cs.lineHeight); if (!(lh > 0)) lh = f * 1.6;
-    if (document.body.classList.contains('screenplay-mode')) return Math.round(lh * 55);
-    const dcs = getComputedStyle(doc);
-    const W = doc.clientWidth - parseFloat(dcs.paddingLeft) - parseFloat(dcs.paddingRight);
-    // samma textmängd per sida som utskriften: (160 mm / 4,23 mm) × (247 mm / 5,29 mm) teckenrutor
-    return Math.round(1766 * lh * f / W);
+    // Ett ark är A4 (210 x 297 mm) och lika brett som kortet: höjden följer av bredden.
+    // Marginalerna (40 px upptill och nertill) ingår i PG_GAP, så textytan är arkets höjd minus 80 px.
+    return Math.max(300, Math.round(doc.clientWidth * 297 / 210) - 80);
   }
   const PG_GAP = 104, PG_BAND = 26;   // luft mellan sidorna (nedre marginal + glapp + övre marginal)
   function pgClear(doc) { doc.querySelectorAll('.pg-mark, .pg-flt').forEach(e => e.remove()); doc._pgKey = ''; }
@@ -5671,24 +5666,25 @@
       const t = doc.querySelector('.chapter-doc-title');
       const start = t ? t.offsetTop : top0;
       doc._pgKey = key; doc._pgH = H; doc._pgStart = start; doc._pgN = 0;
-      doc._pgFirst = pgFlt(doc, first, '', Math.max(0, start + H - top0));   // resten av sida 1
+      doc._pgH1 = H - Math.max(0, start - 40);                                  // sida 1 har större övre marginal i kortet
+      doc._pgFirst = pgFlt(doc, first, '', Math.max(0, start + doc._pgH1 - top0));   // resten av sida 1
     }
     const start = doc._pgStart;
     let guard = 0;
     for (;;) {                                      // se till att sidor räcker så långt texten når
-      const pitch = H + PG_GAP, limit = start + (doc._pgN + 1) * pitch - PG_GAP;
+      const pitch = H + PG_GAP, limit = start + doc._pgH1 + doc._pgN * pitch;
       if (doc._pgN >= 2 && pgContentBottom(doc) < limit - H * 0.5 || ++guard > 300) break;
       const k = doc._pgN + 1;
       pgFlt(doc, first, 'gap', PG_GAP);
       pgFlt(doc, first, '', H);
       const m = document.createElement('div'); m.className = 'pg-mark';
-      m.style.top = (start + k * H + (k - 1) * PG_GAP + (PG_GAP - PG_BAND) / 2) + 'px'; m.style.height = PG_BAND + 'px';
+      m.style.top = (start + doc._pgH1 + (k - 1) * (H + PG_GAP) + (PG_GAP - PG_BAND) / 2) + 'px'; m.style.height = PG_BAND + 'px';
       m.innerHTML = '<span>' + asstL('Sida ', 'Page ') + (k + 1) + '</span>'; m.contentEditable = 'false';
       doc.appendChild(m); doc._pgN = k;
     }
     // antal sidor som texten faktiskt når
     const cb = pgContentBottom(doc); let tot = 1;
-    for (let k = 1; k <= doc._pgN; k++) { if (start + k * H + (k - 1) * PG_GAP < cb - 4) tot = k + 1; }
+    for (let k = 1; k <= doc._pgN; k++) { if (start + doc._pgH1 + (k - 1) * (H + PG_GAP) < cb - 4) tot = k + 1; }
     doc._pgTotal = tot; doc._pgPitch = H + PG_GAP;
     pgChip();
   }
@@ -5697,8 +5693,8 @@
     if (!doc || !chip || !pgOn() || !doc._pgH) return;
     const wrap = document.getElementById('canvasWrap'); if (!wrap) return;
     const wr = wrap.getBoundingClientRect(), dr = doc.getBoundingClientRect();
-    const y = wr.top + wr.height * 0.4 - dr.top - doc._pgStart;
-    const cur = Math.min(doc._pgTotal, Math.max(1, Math.floor(y / (doc._pgPitch || doc._pgH)) + 1));
+    const y = wr.top + wr.height * 0.4 - dr.top - doc._pgStart - doc._pgH1;
+    const cur = Math.min(doc._pgTotal, Math.max(1, y < 0 ? 1 : Math.floor(y / (doc._pgPitch || doc._pgH)) + 2));
     chip.textContent = asstL('Sida ', 'Page ') + cur + asstL(' av ', ' of ') + doc._pgTotal;
   }
   let _pgT = 0;
