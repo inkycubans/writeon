@@ -3026,6 +3026,14 @@
   .bm-history-close { margin-top: 12px; padding: 6px 16px; border-radius: 8px; border: 1px solid var(--border-strong); background: transparent; cursor: pointer; font-size: 13px; font-family: "DM Sans", sans-serif; }
 
   /* ─── EXPORT FORMAT MODAL ─── */
+  .comp-bar { display: flex; justify-content: space-between; align-items: center; margin: 0 0 6px; font-size: 13px; color: var(--text-muted); }
+  .comp-bar button { background: none; border: 0; padding: 0 0 0 12px; font: inherit; color: var(--action-text); cursor: pointer; text-decoration: underline; }
+  .comp-list { max-height: 210px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; padding: 4px; }
+  .comp-row { display: flex; gap: 10px; align-items: center; padding: 6px 10px; font-size: 14px; cursor: pointer; border-radius: 6px; user-select: none; }
+  .comp-row:hover { background: var(--bg-main, rgba(0,0,0,.04)); }
+  .comp-row span.w { margin-left: auto; color: var(--text-muted); font-size: 12px; }
+  .comp-opts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 0; font-size: 13px; color: var(--text-secondary); }
+  .comp-opts label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
   .export-fmt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
   .export-fmt-btn {
     display: flex; flex-direction: column; align-items: center; gap: 8px;
@@ -7578,7 +7586,7 @@
 
   // ═══ SPRÅK I APPEN (del 1: menyer, sidolist, projektpanel, inspektör) ═══
   // Svensk text står kvar i koden. Engelska visas när språket är English. Nya texter som ritas om översätts automatiskt.
-  const APP_EN = {"Scenrubrik": "Scene heading", "Handling": "Action", "Roll": "Character", "Parentes": "Parenthetical", "Replik": "Dialogue", "Övergång": "Transition", "Alt+1–6: välj": "Alt+1–6: pick", "Alla kommandon": "All commands", "Enter: Scenrubrik": "Enter: Scene heading", "Tab: Scenrubrik": "Tab: Scene heading", "Enter: Handling": "Enter: Action", "Tab: Handling": "Tab: Action", "Enter: Roll": "Enter: Character", "Tab: Roll": "Tab: Character", "Enter: Parentes": "Enter: Parenthetical", "Tab: Parentes": "Tab: Parenthetical", "Enter: Replik": "Enter: Dialogue", "Tab: Replik": "Tab: Dialogue", "Enter: Övergång": "Enter: Transition", "Tab: Övergång": "Tab: Transition", "0 ord": "0 words", "0 ord i scenen": "0 words in scene", "12 pt": "12 pt", "Andra utkast": "Second draft", "Berättelsens tid": "Story time", "Blankrad mellan stycken": "Blank line between paragraphs", "Båge": "Arc", "Bågen": "The arc", "Centrera": "Center", "Detaljer": "Details", "Där markören står": "At the cursor", "ETIKETT": "LABEL", "Etikett": "Label", "Exportera / Kompilera…": "Export / Compile…", "Exportera manus som Fountain": "Export script as Fountain", "Exportera manus som PDF": "Export script as PDF", "Fil": "File", "Fokusläge": "Focus mode", "Format": "Format", "Första utkast": "First draft", "Högerjustera": "Align right", "Idébank": "Idea bank", "Importera bok (Word eller text) …": "Import book (Word or text) …", "Indrag på första raden": "First-line indent", "Infoga scenbrytning (* * *)": "Insert scene break (* * *)", "Infoga text i scenen …": "Insert text into scene …", "Inga senaste projekt": "No recent projects", "Inspektör": "Inspector", "Inte inloggad": "Not logged in", "Karaktärer": "Characters", "Klart": "Done", "Klimax": "Climax", "Logga in": "Log in", "Logga ut": "Log out", "Lugn": "Calm", "Manus": "Manuscript", "Marginaljustera": "Justify", "Minska indrag": "Decrease indent", "Mörkt läge": "Dark mode", "NOTERING": "NOTES", "Notering": "Notes", "Nytt projekt …": "New project …", "Nytt kapitel": "New chapter", "+ Ny scen": "+ New scene", "Outline": "Outline", "Pris": "Pricing", "Projektmål": "Project goals", "Prova gratis": "Try it free", "Radavstånd": "Line spacing", "Radera konto …": "Delete account …", "Redaktör": "Editor", "Reviderat utkast": "Revised draft", "Research": "Research", "Scenkort": "Index cards", "Skriv om": "Rewrite", "Skriv ut": "Print", "Spara": "Save", "Stycken": "Paragraphs", "Stäng": "Close", "Svacka": "Low point", "Svensk typografi medan du skriver (” – …)": "Swedish typography while you write (” – …)", "Synopsis": "Synopsis", "SYNOPSIS": "SYNOPSIS", "Säkerhetskopia": "Backup", "Så hanteras din text": "How we handle your text", "Textstorlek": "Text size", "Typsnitt i manuset": "Manuscript font", "Upptrappning": "Rising action", "Vanliga frågor": "FAQ", "Vändpunkt": "Turning point", "Vänsterjustera": "Align left", "Vy": "View", "Zoom": "Zoom", "Öka indrag": "Increase indent", "Öppna": "Open", "Öppna senaste": "Open recent", "Öppna…": "Open…", "— Ingen": "— None", "Nytt kapitel ": "New chapter ", "Visa/dölj inspektören": "Show/hide inspector", "Visa/dölj kapitellistan": "Show/hide chapter list", "Scensynopsis bredvid manuset": "Scene synopsis beside the manuscript", "status, stämning, etikett, tid och bågen": "status, mood, label, time and arc", "Mål: 100 000 ord": "Goal: 100,000 words", "Ny scen": "New scene", "Kapitel": "Chapter", "Scen": "Scene", "Kom vidare": "Keep going", "När du har fastnat eller inte vet vart scenen ska.": "When you're stuck or don't know where the scene is going.", "Föreslå vägar framåt": "Suggest ways forward", "Tre olika vägar från där du står, och frågor som hjälper dig välja.": "Three different paths from where you are, and questions to help you choose.", "Respons på scenen": "Feedback on the scene", "Välj vad du vill ha respons på.": "Choose what you want feedback on.", "Helheten": "The whole", "Vad som fungerar och vad som behöver arbetas om.": "What works and what needs reworking.", "Som läsare": "As a reader", "Var man fastnar och var man tappar intresset.": "Where a reader gets stuck and where interest drops.", "Gestaltning": "Show, don't tell", "Där texten berättar i stället för att visa.": "Where the text tells instead of showing.", "Dialog": "Dialogue", "Äkthet, undertext och repliker som säger för mycket.": "Authenticity, subtext and lines that say too much.", "Tempo": "Pacing", "Var det drar och var det rusar.": "Where it drags and where it rushes.", "Språk": "Language", "Grammatik, tempus, meningslängd och rytm.": "Grammar, tense, sentence length and rhythm.", "Hela boken": "The whole book", "Läser hela manuset. Tar lite längre tid.": "Reads the whole manuscript. Takes a little longer.", "Finputs": "Final pass", "Stavning, grammatik och logiska kullerbyttor, kapitel för kapitel.": "Spelling, grammar and logical slips, chapter by chapter.", "Dramaturgisk båge": "Dramatic arc", "Vändpunkter, klimax och var berättelsen planar ut.": "Turning points, climax and where the story flattens out.", "Konsekvens": "Consistency", "Namn, tider och detaljer som inte stämmer.": "Names, times and details that don't add up.", "Logik": "Logic", "Varför personerna gör som de gör, och lösa trådar.": "Why the characters act as they do, and loose threads.", "Karaktärskurva": "Character arc", "Huvudpersonens mål, hinder, val och förändring.": "The protagonist's goal, obstacles, choices and change.", "Scenlista": "Scene list", "Vad som händer i varje scen.": "What happens in each scene.", "En kort sammanfattning av berättelsen.": "A short summary of the story.", "Redaktören läser ditt projekt innan den svarar. Välj vad du vill ha hjälp med, eller skriv en egen fråga längst ner.": "The Editor reads your project before it answers. Choose what you want help with, or type your own question at the bottom.", "Läser och tänker…": "Reading and thinking…", "AI är inte kopplad på servern.": "AI is not connected on the server.", "Ditt konto har inte tillgång till AI.": "Your account does not have access to AI.", "Redaktören": "The Editor", "Läser projektet …": "Reading the project …", "Redaktörens verktyg": "The Editor's tools", "Rensa samtalet": "Clear the conversation", "Snabb och billig — för löpande arbete": "Fast and cheap, for everyday work", "Djupare läsning — kostar mer": "Deeper reading, costs more", "Fråga om din text, din scen eller hantverket …": "Ask about your text, your scene or the craft …", "Skicka (Enter)": "Send (Enter)", "Hjälp": "Help", "Du har använt dina gratisfrågor för den här månaden. De nollställs den 1:a nästa månad.": "You have used your free questions for this month. They reset on the 1st of next month.", "Det här är för stort för ett gratiskonto, till exempel hela boken på en gång. Prova en enskild scen.": "This is too large for a free account, for example the whole book at once. Try a single scene.", "Gratisfrågorna är slut för i dag. Försök igen i morgon.": "The free questions have run out for today. Try again tomorrow.", "För många AI-anrop på kort tid. Vänta några minuter.": "Too many AI requests in a short time. Wait a few minutes."};
+  const APP_EN = {"Välj vilka kapitel som ska med.": "Choose which chapters to include.", "Alla": "All", "Inga": "None", "Ta med kapitelrubriker": "Include chapter titles", "Ta med scenrubriker": "Include scene titles", "Markera scenbyte med * * *": "Mark scene breaks with * * *", "Välj format.": "Choose a format.", "Ett filmmanus exporteras i manusformat, hela manuset på en gång.": "A screenplay is exported in script format, the whole script at once.", "Final Draft, Highland m.fl.": "Final Draft, Highland and others", "Manusformat, för utskrift": "Script format, for printing", "Scenrubrik": "Scene heading", "Handling": "Action", "Roll": "Character", "Parentes": "Parenthetical", "Replik": "Dialogue", "Övergång": "Transition", "Alt+1–6: välj": "Alt+1–6: pick", "Alla kommandon": "All commands", "Enter: Scenrubrik": "Enter: Scene heading", "Tab: Scenrubrik": "Tab: Scene heading", "Enter: Handling": "Enter: Action", "Tab: Handling": "Tab: Action", "Enter: Roll": "Enter: Character", "Tab: Roll": "Tab: Character", "Enter: Parentes": "Enter: Parenthetical", "Tab: Parentes": "Tab: Parenthetical", "Enter: Replik": "Enter: Dialogue", "Tab: Replik": "Tab: Dialogue", "Enter: Övergång": "Enter: Transition", "Tab: Övergång": "Tab: Transition", "0 ord": "0 words", "0 ord i scenen": "0 words in scene", "12 pt": "12 pt", "Andra utkast": "Second draft", "Berättelsens tid": "Story time", "Blankrad mellan stycken": "Blank line between paragraphs", "Båge": "Arc", "Bågen": "The arc", "Centrera": "Center", "Detaljer": "Details", "Där markören står": "At the cursor", "ETIKETT": "LABEL", "Etikett": "Label", "Exportera / Kompilera…": "Export / Compile…", "Exportera manus som Fountain": "Export script as Fountain", "Exportera manus som PDF": "Export script as PDF", "Fil": "File", "Fokusläge": "Focus mode", "Format": "Format", "Första utkast": "First draft", "Högerjustera": "Align right", "Idébank": "Idea bank", "Importera bok (Word eller text) …": "Import book (Word or text) …", "Indrag på första raden": "First-line indent", "Infoga scenbrytning (* * *)": "Insert scene break (* * *)", "Infoga text i scenen …": "Insert text into scene …", "Inga senaste projekt": "No recent projects", "Inspektör": "Inspector", "Inte inloggad": "Not logged in", "Karaktärer": "Characters", "Klart": "Done", "Klimax": "Climax", "Logga in": "Log in", "Logga ut": "Log out", "Lugn": "Calm", "Manus": "Manuscript", "Marginaljustera": "Justify", "Minska indrag": "Decrease indent", "Mörkt läge": "Dark mode", "NOTERING": "NOTES", "Notering": "Notes", "Nytt projekt …": "New project …", "Nytt kapitel": "New chapter", "+ Ny scen": "+ New scene", "Outline": "Outline", "Pris": "Pricing", "Projektmål": "Project goals", "Prova gratis": "Try it free", "Radavstånd": "Line spacing", "Radera konto …": "Delete account …", "Redaktör": "Editor", "Reviderat utkast": "Revised draft", "Research": "Research", "Scenkort": "Index cards", "Skriv om": "Rewrite", "Skriv ut": "Print", "Spara": "Save", "Stycken": "Paragraphs", "Stäng": "Close", "Svacka": "Low point", "Svensk typografi medan du skriver (” – …)": "Swedish typography while you write (” – …)", "Synopsis": "Synopsis", "SYNOPSIS": "SYNOPSIS", "Säkerhetskopia": "Backup", "Så hanteras din text": "How we handle your text", "Textstorlek": "Text size", "Typsnitt i manuset": "Manuscript font", "Upptrappning": "Rising action", "Vanliga frågor": "FAQ", "Vändpunkt": "Turning point", "Vänsterjustera": "Align left", "Vy": "View", "Zoom": "Zoom", "Öka indrag": "Increase indent", "Öppna": "Open", "Öppna senaste": "Open recent", "Öppna…": "Open…", "— Ingen": "— None", "Nytt kapitel ": "New chapter ", "Visa/dölj inspektören": "Show/hide inspector", "Visa/dölj kapitellistan": "Show/hide chapter list", "Scensynopsis bredvid manuset": "Scene synopsis beside the manuscript", "status, stämning, etikett, tid och bågen": "status, mood, label, time and arc", "Mål: 100 000 ord": "Goal: 100,000 words", "Ny scen": "New scene", "Kapitel": "Chapter", "Scen": "Scene", "Kom vidare": "Keep going", "När du har fastnat eller inte vet vart scenen ska.": "When you're stuck or don't know where the scene is going.", "Föreslå vägar framåt": "Suggest ways forward", "Tre olika vägar från där du står, och frågor som hjälper dig välja.": "Three different paths from where you are, and questions to help you choose.", "Respons på scenen": "Feedback on the scene", "Välj vad du vill ha respons på.": "Choose what you want feedback on.", "Helheten": "The whole", "Vad som fungerar och vad som behöver arbetas om.": "What works and what needs reworking.", "Som läsare": "As a reader", "Var man fastnar och var man tappar intresset.": "Where a reader gets stuck and where interest drops.", "Gestaltning": "Show, don't tell", "Där texten berättar i stället för att visa.": "Where the text tells instead of showing.", "Dialog": "Dialogue", "Äkthet, undertext och repliker som säger för mycket.": "Authenticity, subtext and lines that say too much.", "Tempo": "Pacing", "Var det drar och var det rusar.": "Where it drags and where it rushes.", "Språk": "Language", "Grammatik, tempus, meningslängd och rytm.": "Grammar, tense, sentence length and rhythm.", "Hela boken": "The whole book", "Läser hela manuset. Tar lite längre tid.": "Reads the whole manuscript. Takes a little longer.", "Finputs": "Final pass", "Stavning, grammatik och logiska kullerbyttor, kapitel för kapitel.": "Spelling, grammar and logical slips, chapter by chapter.", "Dramaturgisk båge": "Dramatic arc", "Vändpunkter, klimax och var berättelsen planar ut.": "Turning points, climax and where the story flattens out.", "Konsekvens": "Consistency", "Namn, tider och detaljer som inte stämmer.": "Names, times and details that don't add up.", "Logik": "Logic", "Varför personerna gör som de gör, och lösa trådar.": "Why the characters act as they do, and loose threads.", "Karaktärskurva": "Character arc", "Huvudpersonens mål, hinder, val och förändring.": "The protagonist's goal, obstacles, choices and change.", "Scenlista": "Scene list", "Vad som händer i varje scen.": "What happens in each scene.", "En kort sammanfattning av berättelsen.": "A short summary of the story.", "Redaktören läser ditt projekt innan den svarar. Välj vad du vill ha hjälp med, eller skriv en egen fråga längst ner.": "The Editor reads your project before it answers. Choose what you want help with, or type your own question at the bottom.", "Läser och tänker…": "Reading and thinking…", "AI är inte kopplad på servern.": "AI is not connected on the server.", "Ditt konto har inte tillgång till AI.": "Your account does not have access to AI.", "Redaktören": "The Editor", "Läser projektet …": "Reading the project …", "Redaktörens verktyg": "The Editor's tools", "Rensa samtalet": "Clear the conversation", "Snabb och billig — för löpande arbete": "Fast and cheap, for everyday work", "Djupare läsning — kostar mer": "Deeper reading, costs more", "Fråga om din text, din scen eller hantverket …": "Ask about your text, your scene or the craft …", "Skicka (Enter)": "Send (Enter)", "Hjälp": "Help", "Du har använt dina gratisfrågor för den här månaden. De nollställs den 1:a nästa månad.": "You have used your free questions for this month. They reset on the 1st of next month.", "Det här är för stort för ett gratiskonto, till exempel hela boken på en gång. Prova en enskild scen.": "This is too large for a free account, for example the whole book at once. Try a single scene.", "Gratisfrågorna är slut för i dag. Försök igen i morgon.": "The free questions have run out for today. Try again tomorrow.", "För många AI-anrop på kort tid. Vänta några minuter.": "Too many AI requests in a short time. Wait a few minutes."};
   let appLang = 'sv';
   const appOrig = new WeakMap(), appAttrOrig = new WeakMap();
   const APP_SKIP = ['fbLoginModal', 'lpAuthBox', 'privacyModal'];
@@ -7680,7 +7688,7 @@
       </details>
       <details><summary>Import and export</summary><ul>
         <li><b>Import book</b> under File reads a Word or text file. Headings become chapters. From Scrivener, export to Word first.</li>
-        <li><b>Export</b> under File gives PDF, Word, ePub, text, Markdown or HTML.</li>
+        <li><b>Export / Compile</b> under File lets you tick which chapters to include (Shift-click picks a range) and gives PDF, Word, ePub, text, Markdown or HTML.</li>
       </ul></details>
       <details><summary>Keyboard shortcuts</summary>
         <table class="help-keys">
@@ -9337,18 +9345,198 @@ p:first-of-type{text-indent:0;}`);
     _download(title + '.md', md.trim() + '\n', 'text/markdown');
   }
 
+
+  // ═══ KOMPILERA: valda kapitel (eller hela boken) till PDF, Word, ePub, text, Markdown eller HTML ═══
+  let compSel = [], compLast = -1;
+  function compOpen() {
+    const m = document.getElementById('exportModal');
+    const sp = typeof isScreenplay === 'function' && isScreenplay();
+    document.getElementById('compSp').style.display = sp ? '' : 'none';
+    document.getElementById('compProse').style.display = sp ? 'none' : '';
+    compSel = projectData.chapters.map(() => true); compLast = -1;
+    compRender();
+    m.style.display = 'flex';
+  }
+  function compRender() {
+    const box = document.getElementById('compList'); if (!box) return;
+    box.innerHTML = '';
+    projectData.chapters.forEach((ch, i) => {
+      const words = ch.scenes.reduce((n, sc) => n + (sc.words || 0), 0);
+      const row = document.createElement('label'); row.className = 'comp-row';
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!compSel[i];
+      cb.onclick = e => {
+        if (e.shiftKey && compLast >= 0) { const a = Math.min(compLast, i), b = Math.max(compLast, i); for (let k = a; k <= b; k++) compSel[k] = cb.checked; }
+        else compSel[i] = cb.checked;
+        compLast = i; compRender();
+      };
+      const t = document.createElement('span'); t.textContent = ch.title;
+      const w = document.createElement('span'); w.className = 'w'; w.textContent = words.toLocaleString(appLang === 'en' ? 'en-US' : 'sv-SE') + asstL(' ord', ' words');
+      row.append(cb, t, w); box.appendChild(row);
+    });
+    const n = compSel.filter(Boolean).length;
+    document.getElementById('compCount').textContent = n + asstL(' av ', ' of ') + compSel.length + asstL(' kapitel valda', ' chapters selected');
+  }
+  function compAll(v) { compSel = compSel.map(() => v); compLast = -1; compRender(); }
+
+  function compSceneHtml(sc) { const a = document.getElementById('writingArea-' + sc.id); return a ? a.innerHTML : (sc.text || ''); }
+  function compRuns(node, st, out) {
+    node.childNodes.forEach(n => {
+      if (n.nodeType === 3) { if (n.textContent) out.push({ t: n.textContent.replace(/​/g, ''), b: st.b, i: st.i, u: st.u }); return; }
+      if (n.nodeType !== 1) return;
+      const tg = n.tagName;
+      if (tg === 'BR') { out.push({ t: '\n', b: false, i: false, u: false }); return; }
+      compRuns(n, { b: st.b || tg === 'STRONG' || tg === 'B', i: st.i || tg === 'EM' || tg === 'I', u: st.u || tg === 'U' }, out);
+    });
+    return out;
+  }
+  // Samlar valda kapitel som {title, chapters:[{title, scenes:[{title, paras:[{h, runs}]}]}]}
+  function compCollect() {
+    const opt = { chap: document.getElementById('compOptChap').checked, scene: document.getElementById('compOptScene').checked, sep: document.getElementById('compOptSep').checked };
+    const chapters = [];
+    projectData.chapters.forEach((ch, i) => {
+      if (!compSel[i]) return;
+      const scenes = ch.scenes.map(sc => {
+        const doc = new DOMParser().parseFromString('<body>' + compSceneHtml(sc) + '</body>', 'text/html');
+        const paras = [];
+        [...doc.body.children].forEach(el => {
+          const runs = compRuns(el, { b: false, i: false, u: false }, []);
+          if (!runs.some(r => r.t.trim())) return;
+          paras.push({ h: /^H[1-3]$/.test(el.tagName), runs });
+        });
+        return { title: sc.title, paras };
+      }).filter(sc => sc.paras.length);
+      chapters.push({ title: ch.title, scenes });
+    });
+    return { title: _getProjectTitle(), opt, chapters };
+  }
+  const compEsc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const compPlain = runs => runs.map(r => r.t).join('');
+  function compHtmlRuns(runs) {
+    return runs.map(r => { let h = compEsc(r.t).replace(/\n/g, '<br/>'); if (r.u) h = '<u>' + h + '</u>'; if (r.i) h = '<em>' + h + '</em>'; if (r.b) h = '<strong>' + h + '</strong>'; return h; }).join('');
+  }
+  function compMdRuns(runs) {
+    return runs.map(r => { const t = r.t.replace(/\n/g, '  \n'); if (!t.trim()) return t; let x = t; if (r.i) x = '*' + x.trim() + '*' + (/\s$/.test(t) ? ' ' : ''); if (r.b) x = '**' + x.trim() + '**' + (/\s$/.test(t) ? ' ' : ''); return x; }).join('');
+  }
+  function compBuildTxt(c) {
+    const out = [c.title, ''];
+    c.chapters.forEach(ch => {
+      out.push('', '');
+      if (c.opt.chap) out.push(ch.title.toUpperCase(), '');
+      ch.scenes.forEach((sc, si) => {
+        if (si > 0 && c.opt.sep) out.push('* * *', '');
+        if (c.opt.scene) out.push(sc.title, '');
+        sc.paras.forEach(pa => out.push(compPlain(pa.runs).trim(), ''));
+      });
+    });
+    return out.join('\n').replace(/\n{4,}/g, '\n\n\n').trim() + '\n';
+  }
+  function compBuildMd(c) {
+    const out = ['# ' + c.title, ''];
+    c.chapters.forEach(ch => {
+      if (c.opt.chap) out.push('## ' + ch.title, '');
+      ch.scenes.forEach((sc, si) => {
+        if (si > 0 && c.opt.sep) out.push('* * *', '');
+        if (c.opt.scene) out.push('### ' + sc.title, '');
+        sc.paras.forEach(pa => out.push((pa.h ? '### ' : '') + compMdRuns(pa.runs).trim(), ''));
+      });
+    });
+    return out.join('\n').trim() + '\n';
+  }
+  function compBodyHtml(c) {
+    let h = '<h1 class="booktitle">' + compEsc(c.title) + '</h1>';
+    c.chapters.forEach(ch => {
+      h += '<section class="chap">';
+      if (c.opt.chap) h += '<h2>' + compEsc(ch.title) + '</h2>';
+      ch.scenes.forEach((sc, si) => {
+        if (si > 0 && c.opt.sep) h += '<p class="sep">* * *</p>';
+        if (c.opt.scene) h += '<h3>' + compEsc(sc.title) + '</h3>';
+        sc.paras.forEach(pa => { h += pa.h ? '<h3>' + compEsc(compPlain(pa.runs)) + '</h3>' : '<p>' + compHtmlRuns(pa.runs) + '</p>'; });
+      });
+      h += '</section>';
+    });
+    return h;
+  }
+  const COMP_CSS = 'body{font-family:Georgia,"Times New Roman",serif;font-size:12pt;line-height:1.6;max-width:34em;margin:2em auto;padding:0 1em;color:#111}' +
+    'h1.booktitle{text-align:center;font-size:24pt;margin:3em 0 2em}h2{font-size:17pt;margin:0 0 1.2em;text-align:center}h3{font-size:13pt}' +
+    'p{margin:0;text-indent:1.4em}h2+p,h3+p,p.sep+p{text-indent:0}p.sep{text-align:center;text-indent:0;margin:1.2em 0}section.chap{page-break-before:always;margin-top:3em}' +
+    '@page{size:A4;margin:25mm 22mm}';
+  function compBuildHtml(c) {
+    return '<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><title>' + compEsc(c.title) + '</title><style>' + COMP_CSS + '</style></head><body>' + compBodyHtml(c) + '</body></html>';
+  }
+  function compPdf(c) {
+    const w = window.open('', 'inkwrite-pdf', 'width=900,height=1000');
+    if (!w) { alert(asstL('Webbläsaren stoppade fönstret. Tillåt popupfönster för InkWrite och försök igen.', 'The browser blocked the window. Allow pop-ups for InkWrite and try again.')); return; }
+    w.document.open();
+    w.document.write('<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><title>' + compEsc(c.title) + '</title><style>' + COMP_CSS +
+      '.tip{font:14px system-ui;background:#fff8e1;padding:10px 14px;margin:0 0 20px}@media print{.tip{display:none}}</style></head><body>' +
+      '<div class="tip">' + asstL('Välj <b>Spara som PDF</b> i utskriftsdialogen. Rutan syns inte i PDF:en.', 'Choose <b>Save as PDF</b> in the print dialog. This box does not appear in the PDF.') + '</div>' +
+      compBodyHtml(c) + '</body></html>');
+    w.document.close();
+    setTimeout(() => { try { w.focus(); w.print(); } catch (err) {} }, 700);
+  }
+  async function compDocx(c) {
+    const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType } = window.docx;
+    const runs = rs => rs.flatMap(r => r.t.split('\n').flatMap((part, k) => { const o = []; if (k > 0) o.push(new TextRun({ break: 1 })); if (part) o.push(new TextRun({ text: part, bold: r.b, italics: r.i, underline: r.u ? {} : undefined, font: 'Garamond', size: 24 })); return o; }));
+    const kids = [new Paragraph({ text: c.title, heading: HeadingLevel.TITLE, alignment: AlignmentType.CENTER, spacing: { before: 2400, after: 400 } })];
+    c.chapters.forEach((ch, ci) => {
+      let first = true;
+      if (c.opt.chap) { kids.push(new Paragraph({ text: ch.title, heading: HeadingLevel.HEADING_1, pageBreakBefore: true, spacing: { after: 240 } })); first = false; }
+      ch.scenes.forEach((sc, si) => {
+        if (si > 0 && c.opt.sep) kids.push(new Paragraph({ children: [new TextRun({ text: '* * *', font: 'Garamond', size: 24 })], alignment: AlignmentType.CENTER, spacing: { before: 240, after: 240 } }));
+        if (c.opt.scene) kids.push(new Paragraph({ text: sc.title, heading: HeadingLevel.HEADING_2, spacing: { before: 200, after: 120 } }));
+        sc.paras.forEach((pa, pi) => {
+          if (pa.h) { kids.push(new Paragraph({ text: compPlain(pa.runs), heading: HeadingLevel.HEADING_3 })); return; }
+          kids.push(new Paragraph({ children: runs(pa.runs), spacing: { after: 120 }, indent: { firstLine: 480 }, pageBreakBefore: (!c.opt.chap && first && pi === 0 && si === 0 && ci > 0) }));
+        });
+      });
+    });
+    const doc = new Document({ sections: [{ properties: { page: { margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 } } }, children: kids }] });
+    _downloadBlob(await Packer.toBlob(doc), c.title + '.docx');
+  }
+  async function compEpub(c) {
+    const zip = new JSZip();
+    const uuid = 'urn:uuid:' + 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, ch => { const r = Math.random() * 16 | 0; return (ch === 'x' ? r : (r & 0x3 | 0x8)).toString(16); });
+    const now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+    zip.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
+    zip.folder('META-INF').file('container.xml', '<?xml version="1.0" encoding="UTF-8"?><container version="1.0" xmlns="urn:oasis:schemas:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');
+    const o = zip.folder('OEBPS');
+    const xh = (title, body) => '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" xml:lang="sv"><head><meta charset="UTF-8"/><title>' + compEsc(title) + '</title><link rel="stylesheet" href="style.css"/></head><body>' + body + '</body></html>';
+    const items = [], spine = [], toc = [];
+    o.file('title.xhtml', xh(c.title, '<h1 class="booktitle">' + compEsc(c.title) + '</h1>'));
+    items.push('<item id="title" href="title.xhtml" media-type="application/xhtml+xml"/>'); spine.push('<itemref idref="title"/>');
+    c.chapters.forEach((ch, i) => {
+      let b = c.opt.chap ? '<h2>' + compEsc(ch.title) + '</h2>' : '';
+      ch.scenes.forEach((sc, si) => {
+        if (si > 0 && c.opt.sep) b += '<p class="sep">* * *</p>';
+        if (c.opt.scene) b += '<h3>' + compEsc(sc.title) + '</h3>';
+        sc.paras.forEach(pa => { b += pa.h ? '<h3>' + compEsc(compPlain(pa.runs)) + '</h3>' : '<p>' + compHtmlRuns(pa.runs) + '</p>'; });
+      });
+      const f = 'ch' + (i + 1) + '.xhtml';
+      o.file(f, xh(ch.title, b));
+      items.push('<item id="ch' + (i + 1) + '" href="' + f + '" media-type="application/xhtml+xml"/>'); spine.push('<itemref idref="ch' + (i + 1) + '"/>');
+      toc.push('<li><a href="' + f + '">' + compEsc(ch.title) + '</a></li>');
+    });
+    o.file('nav.xhtml', '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><head><meta charset="UTF-8"/><title>Innehåll</title></head><body><nav epub:type="toc"><ol>' + toc.join('') + '</ol></nav></body></html>');
+    o.file('style.css', 'body{font-family:Georgia,"Times New Roman",serif;line-height:1.7;margin:0.5em 1.2em}h1.booktitle{text-align:center;margin:30% 0 0}h2{text-align:center;margin:1.4em 0 1em}p{margin:0;text-indent:1.2em}h2+p,h3+p,p.sep+p{text-indent:0}p.sep{text-align:center;text-indent:0;margin:1em 0}');
+    o.file('content.opf', '<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>' + compEsc(c.title) + '</dc:title><dc:language>sv</dc:language><dc:identifier id="uid">' + uuid + '</dc:identifier><meta property="dcterms:modified">' + now + '</meta></metadata><manifest>' + items.join('') + '<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="css" href="style.css" media-type="text/css"/></manifest><spine>' + spine.join('') + '</spine></package>');
+    _downloadBlob(await zip.generateAsync({ type: 'blob', mimeType: 'application/epub+zip' }), c.title + '.epub');
+  }
+
   async function _doExport(fmt) {
+    if (!compSel.some(Boolean)) { showAutosaveMsg(asstL('Välj minst ett kapitel', 'Pick at least one chapter')); return; }
+    const c = compCollect();
+    if (!c.chapters.some(ch => ch.scenes.length)) { showAutosaveMsg(asstL('De valda kapitlen är tomma', 'The selected chapters are empty')); return; }
     document.getElementById('exportModal').style.display = 'none';
-    const title = _getProjectTitle();
-    showAutosaveMsg('Exporterar…');
+    const title = c.title;
+    showAutosaveMsg(asstL('Exporterar…', 'Exporting…'));
     try {
-      if (fmt === 'txt')  { _download(title + '.txt',  _buildTxt(),      'text/plain');     }
-      if (fmt === 'html') { _download(title + '.html', _buildHtml(title),'text/html');       }
-      if (fmt === 'pdf')  { await _exportPdf(title);                                         }
-      if (fmt === 'docx') { await _exportDocx(title);                                        }
-      if (fmt === 'epub') { await _exportEpub(title);                                        }
-      if (fmt === 'md')   { _exportMarkdown(title);                                          }
-      showAutosaveMsg('Exporterad som .' + fmt + ' ✓');
+      if (fmt === 'txt')  { _download(title + '.txt', compBuildTxt(c), 'text/plain');   }
+      if (fmt === 'html') { _download(title + '.html', compBuildHtml(c), 'text/html');  }
+      if (fmt === 'md')   { _download(title + '.md', compBuildMd(c), 'text/markdown');  }
+      if (fmt === 'pdf')  { compPdf(c);                                                  }
+      if (fmt === 'docx') { await compDocx(c);                                           }
+      if (fmt === 'epub') { await compEpub(c);                                           }
+      showAutosaveMsg(fmt === 'pdf' ? asstL('Välj Spara som PDF i utskriftsdialogen', 'Choose Save as PDF in the print dialog') : asstL('Exporterad som .', 'Exported as .') + fmt + ' ✓');
     } catch(e) {
       console.error('Export misslyckades:', e);
       showAutosaveMsg('Export misslyckades ✗');
@@ -9356,8 +9544,8 @@ p:first-of-type{text-indent:0;}`);
   }
 
   function filSpara()    { _closeDropdowns(); saveProject(); showAutosaveMsg('Sparat ✓'); }
-  function filSparasom() { _closeDropdowns(); document.getElementById('exportModal').style.display = 'flex'; }
-  function filExportera(){ _closeDropdowns(); document.getElementById('exportModal').style.display = 'flex'; }
+  function filSparasom() { _closeDropdowns(); compOpen(); }
+  function filExportera(){ _closeDropdowns(); compOpen(); }
 
   function filImportera() {
     _closeDropdowns();
@@ -10324,12 +10512,28 @@ window.addEventListener('load', function() {
 </div>
 
 <div id="exportModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center;">
-  <div style="background:var(--bg-card);border-radius:14px;padding:28px 30px;width:500px;max-width:95vw;box-shadow:0 12px 48px rgba(0,0,0,0.22);font-family:'DM Sans',sans-serif;">
+  <div style="background:var(--bg-card);border-radius:14px;padding:28px 30px;width:560px;max-width:95vw;max-height:92vh;overflow-y:auto;box-shadow:0 12px 48px rgba(0,0,0,0.22);font-family:'DM Sans',sans-serif;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
       <h2 style="margin:0;font-size:1.05rem;font-weight:700;">Exportera / Kompilera</h2>
       <button onclick="document.getElementById('exportModal').style.display='none'" style="background:none;border:none;cursor:pointer;font-size:1.2rem;color:var(--text-muted);padding:2px 6px;border-radius:6px;">✕</button>
     </div>
-    <p style="font-size:13px;color:var(--text-muted);margin:0 0 14px;">Välj format att exportera manuset till.</p>
+    <div id="compSp" style="display:none;">
+      <p style="font-size:13px;color:var(--text-muted);margin:0 0 14px;">Ett filmmanus exporteras i manusformat, hela manuset på en gång.</p>
+      <div class="export-fmt-grid" style="grid-template-columns:repeat(2,1fr);">
+        <button class="export-fmt-btn" onclick="document.getElementById('exportModal').style.display='none';exportFountain()"><span class="export-fmt-label">Fountain</span><span class="export-fmt-desc">Final Draft, Highland m.fl.</span></button>
+        <button class="export-fmt-btn" onclick="document.getElementById('exportModal').style.display='none';exportScreenplayPdf()"><span class="export-fmt-label">PDF</span><span class="export-fmt-desc">Manusformat, för utskrift</span></button>
+      </div>
+    </div>
+    <div id="compProse">
+    <p style="font-size:13px;color:var(--text-muted);margin:0 0 10px;">Välj vilka kapitel som ska med.</p>
+    <div class="comp-bar"><span id="compCount"></span><span><button onclick="compAll(true)">Alla</button><button onclick="compAll(false)">Inga</button></span></div>
+    <div class="comp-list" id="compList"></div>
+    <div class="comp-opts">
+      <label><input type="checkbox" id="compOptChap" checked> Ta med kapitelrubriker</label>
+      <label><input type="checkbox" id="compOptScene"> Ta med scenrubriker</label>
+      <label><input type="checkbox" id="compOptSep" checked> Markera scenbyte med * * *</label>
+    </div>
+    <p style="font-size:13px;color:var(--text-muted);margin:14px 0 0;">Välj format.</p>
     <div class="export-fmt-grid">
       <button class="export-fmt-btn" onclick="_doExport('pdf')">
         <span class="export-fmt-icon"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg></span>
@@ -10361,6 +10565,7 @@ window.addEventListener('load', function() {
         <span class="export-fmt-label">HTML</span>
         <span class="export-fmt-desc">Webb-format</span>
       </button>
+    </div>
     </div>
   </div>
 </div>
@@ -11571,7 +11776,7 @@ window.fbLoggaUt = async function() {
       </details>
       <details><summary>Import och export</summary><ul>
         <li><b>Importera bok</b> under Fil läser en Word- eller textfil. Rubriker blir kapitel. Från Scrivener exporterar du först till Word.</li>
-        <li><b>Exportera</b> under Fil ger PDF, Word, ePub, text, Markdown eller HTML.</li>
+        <li><b>Exportera / Kompilera</b> under Fil låter dig bocka vilka kapitel som ska med (Skift-klick väljer ett spann) och ger PDF, Word, ePub, text, Markdown eller HTML.</li>
       </ul></details>
       <details><summary>Kortkommandon</summary>
         <table class="help-keys">
