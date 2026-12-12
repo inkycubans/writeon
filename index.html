@@ -8456,6 +8456,8 @@ VIKTIGT:
   }
 
   function applyProject(data, name) {
+    // Varje gång ett projekt öppnas börjar manuset på 12 pt och 100 % zoom (som ett riktigt A4)
+    if (msDisplay.size !== 12 || msDisplay.zoom !== 100) { msDisplay.size = 12; msDisplay.zoom = 100; if (typeof saveDisplay === 'function') saveDisplay(); }
     clearTimeout(autoSaveTimer);
     autoSaveTimer = null;
     data = data || {};
