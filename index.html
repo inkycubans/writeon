@@ -476,9 +476,12 @@
   body.focus .bg-chaptag { display: none; }
 
   /* Sidgränser i manuset */
-  .pg-mark { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed color-mix(in srgb, var(--text-muted) 55%, transparent); pointer-events: none; z-index: 2; }
-  .pg-mark span { position: absolute; right: 78px; top: -18px; background: var(--bg-card, #fff); padding: 0 4px; font: 600 11px var(--font-ui, system-ui); color: var(--text-muted); white-space: nowrap; }
-    body.no-pagemarks .pg-mark { display: none; }
+  .pg-flt { float: left; clear: both; width: 0; height: 0; pointer-events: none; user-select: none; }
+  .pg-flt.gap { width: 100%; }
+  .pg-mark { position: absolute; left: -28px; right: -28px; background: var(--bg); box-shadow: inset 0 6px 6px -6px rgba(0,0,0,.18), inset 0 -6px 6px -6px rgba(0,0,0,.14); pointer-events: none; z-index: 2; display: flex; align-items: center; justify-content: center; }
+  .pg-mark span { font: 600 11px var(--font-ui, system-ui); color: var(--text-muted); letter-spacing: .04em; }
+  body.no-pagemarks .pg-mark, body.no-pagemarks .pg-flt { display: none; }
+  @media print { .pg-mark, .pg-flt { display: none !important; } }
   .page-chip { font-size: 12px; color: var(--text-muted); margin-right: 12px; white-space: nowrap; }
   body.no-pagemarks .page-chip { display: none; }
   /* Research kopplat till ord */
@@ -5574,23 +5577,47 @@
     // samma textmängd per sida som utskriften: (160 mm / 4,23 mm) × (247 mm / 5,29 mm) teckenrutor
     return Math.round(1766 * lh * f / W);
   }
+  const PG_GAP = 104, PG_BAND = 26;   // luft mellan sidorna (nedre marginal + glapp + övre marginal)
+  function pgClear(doc) { doc.querySelectorAll('.pg-mark, .pg-flt').forEach(e => e.remove()); doc._pgKey = ''; }
+  function pgFlt(doc, before, cls, h) {
+    const f = document.createElement('div'); f.className = 'pg-flt' + (cls ? ' ' + cls : ''); f.contentEditable = 'false';
+    f.style.height = h + 'px'; doc.insertBefore(f, before); return f;
+  }
+  function pgContentBottom(doc) {
+    const bl = doc.querySelectorAll('.scene-block'); const l = bl[bl.length - 1];
+    return l ? l.offsetTop + l.offsetHeight : 0;
+  }
   function pgRefresh() {
     const doc = document.querySelector('#pageContainer .chapter-doc'); if (!doc) return;
-    doc.querySelectorAll('.pg-mark').forEach(e => e.remove());
     const chip = document.getElementById('pageChip');
-    if (!pgOn()) { if (chip) chip.textContent = ''; return; }
-    const H = pgHeight(doc); if (!H) return;
-    const top0 = doc.querySelector('.chapter-doc-title');
-    const start = top0 ? top0.offsetTop : parseFloat(getComputedStyle(doc).paddingTop);
-    const bottom = doc.scrollHeight - parseFloat(getComputedStyle(doc).paddingBottom) + 40;
-    let n = 1;
-    for (let y = start + H; y < bottom - 20; y += H) {
-      n++;
-      const m = document.createElement('div'); m.className = 'pg-mark'; m.style.top = y + 'px';
-      m.innerHTML = '<span>' + asstL('Sida ', 'Page ') + n + '</span>';
-      m.contentEditable = 'false'; doc.appendChild(m);
+    if (!pgOn()) { pgClear(doc); if (chip) chip.textContent = ''; return; }
+    const H = pgHeight(doc), first = doc.querySelector('.scene-block'); if (!H || !first) return;
+    const key = H + '|' + doc.clientWidth;
+    if (doc._pgKey !== key) {                       // storlek ändrad: bygg om från början
+      pgClear(doc);
+      const probe = pgFlt(doc, first, '', 0), top0 = probe.offsetTop; probe.remove();
+      const t = doc.querySelector('.chapter-doc-title');
+      const start = t ? t.offsetTop : top0;
+      doc._pgKey = key; doc._pgH = H; doc._pgStart = start; doc._pgN = 0;
+      doc._pgFirst = pgFlt(doc, first, '', Math.max(0, start + H - top0));   // resten av sida 1
     }
-    doc._pgH = H; doc._pgStart = start; doc._pgTotal = n;
+    const start = doc._pgStart;
+    let guard = 0;
+    for (;;) {                                      // se till att sidor räcker så långt texten når
+      const pitch = H + PG_GAP, limit = start + (doc._pgN + 1) * pitch - PG_GAP;
+      if (doc._pgN >= 2 && pgContentBottom(doc) < limit - H * 0.5 || ++guard > 300) break;
+      const k = doc._pgN + 1;
+      pgFlt(doc, first, 'gap', PG_GAP);
+      pgFlt(doc, first, '', H);
+      const m = document.createElement('div'); m.className = 'pg-mark';
+      m.style.top = (start + k * H + (k - 1) * PG_GAP + (PG_GAP - PG_BAND) / 2) + 'px'; m.style.height = PG_BAND + 'px';
+      m.innerHTML = '<span>' + asstL('Sida ', 'Page ') + (k + 1) + '</span>'; m.contentEditable = 'false';
+      doc.appendChild(m); doc._pgN = k;
+    }
+    // antal sidor som texten faktiskt når
+    const cb = pgContentBottom(doc); let tot = 1;
+    for (let k = 1; k <= doc._pgN; k++) { if (start + k * H + (k - 1) * PG_GAP < cb - 4) tot = k + 1; }
+    doc._pgTotal = tot; doc._pgPitch = H + PG_GAP;
     pgChip();
   }
   function pgChip() {
@@ -5599,7 +5626,7 @@
     const wrap = document.getElementById('canvasWrap'); if (!wrap) return;
     const wr = wrap.getBoundingClientRect(), dr = doc.getBoundingClientRect();
     const y = wr.top + wr.height * 0.4 - dr.top - doc._pgStart;
-    const cur = Math.min(doc._pgTotal, Math.max(1, Math.floor(y / doc._pgH) + 1));
+    const cur = Math.min(doc._pgTotal, Math.max(1, Math.floor(y / (doc._pgPitch || doc._pgH)) + 1));
     chip.textContent = asstL('Sida ', 'Page ') + cur + asstL(' av ', ' of ') + doc._pgTotal;
   }
   let _pgT = 0;
