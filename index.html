@@ -477,6 +477,7 @@
 
   body.screenplay-mode .prose-only { display: none !important; }
   .nav-dd-item .nav-dd-sc { margin-left: auto; padding-left: 18px; }
+  .nav-dd-row select { min-width: 92px; font: 13px var(--font-ui, inherit); padding: 3px 6px; border: 1px solid var(--border-strong, var(--border)); border-radius: 7px; background: var(--bg-card); color: var(--text-primary); }
   .nav-dd-item.off { opacity: .45; pointer-events: none; }
   .stat-grid { display: grid; grid-template-columns: 1fr auto; gap: 6px 24px; font-size: 14px; margin: 6px 0 14px; }
   .stat-grid b { text-align: right; font-variant-numeric: tabular-nums; }
@@ -587,9 +588,9 @@
   .cm-actions .cm-del { color: var(--text-muted); margin-left: auto; font-weight: 600; }
   #cmScope button { border: none; background: none; padding: 0; color: var(--action-text); font: 600 14px var(--font-ui); cursor: pointer; text-decoration: underline; }
   /* Justering, stycken och scenbrytning */
-  #pageContainer .scene-writing-area { line-height: var(--ms-line, 1.75); }
-  body.ms-indent #pageContainer .scene-writing-area p { margin-top: 0; margin-bottom: 0; }
-  body.ms-indent #pageContainer .scene-writing-area p + p { text-indent: 1.5em; }
+  #pageContainer .scene-writing-area { line-height: var(--ms-line, 1.8); }
+  #pageContainer .scene-writing-area p { margin-top: 0; margin-bottom: var(--ms-pgap, 1em); }
+  #pageContainer .scene-writing-area p + p { text-indent: var(--ms-indent, 0); }
   #pageContainer .scene-writing-area p.scene-break { text-align: center; text-indent: 0 !important; margin: 1em 0 !important; letter-spacing: 0.3em; }
   #popAlignMenu { min-width: 190px; }
   #popAlignMenu button { display: flex; align-items: center; gap: 8px; }
@@ -3475,10 +3476,10 @@
 
   /* The chapter document — white card on beige canvas */
   .chapter-doc {
-    width: 680px;
+    width: min(794px, calc(100% - 24px));
     flex-shrink: 0;
     margin: 40px auto 80px;
-    padding: 64px 72px 100px;
+    padding: 94px calc(min(794px, 100% - 24px) * 0.119) 100px;
     box-sizing: border-box;
     background: var(--bg-card, #fff);
     border-radius: 4px;
@@ -3760,10 +3761,14 @@
           </div>
           <div class="nav-dd-sep"></div>
           <div class="nav-dd-label">Stycken</div>
-          <div class="nav-dd-item ty-para" data-v="blankrad" onclick="tySetPara('blankrad')">Blankrad mellan stycken</div>
-          <div class="nav-dd-item ty-para" data-v="indrag" onclick="tySetPara('indrag')">Indrag på första raden</div>
+          <div class="nav-dd-row">Indrag första raden
+            <select id="tyIndentSel" onchange="tySetIndent(this.value)"><option value="0">Inget</option><option value="0.5">0,5 cm</option><option value="1">1 cm</option><option value="1.25">1,25 cm</option><option value="1.5">1,5 cm</option><option value="2">2 cm</option></select>
+          </div>
+          <div class="nav-dd-row">Avstånd mellan stycken
+            <select id="tyGapSel" onchange="tySetGap(this.value)"><option value="0">Inget</option><option value="0.5">Halv rad</option><option value="1">En rad</option><option value="1.5">En och en halv rad</option></select>
+          </div>
           <div class="nav-dd-row">Radavstånd
-            <span class="stepper ty-steps"><button class="ty-line" data-v="1.4" onclick="tySetLine(1.4)">1,4</button><button class="ty-line" data-v="1.75" onclick="tySetLine(1.75)">1,75</button><button class="ty-line" data-v="2" onclick="tySetLine(2)">2</button></span>
+            <select id="tyLineSel" onchange="tySetLine(+this.value)"></select>
           </div>
           <div class="nav-dd-sep"></div>
           <div class="nav-dd-label">Där markören står</div>
@@ -5639,12 +5644,12 @@
     document.body.classList.toggle('no-pagemarks', !pgOn());
     const m = document.getElementById('vyPages'); if (m) m.textContent = (pgOn() ? '✓ ' : '') + asstL('Visa sidgränser', 'Show page breaks');
   }
+  function pgMargin(doc) { return Math.round(doc.clientWidth * 25 / 210); }   // 25 mm i kortets skala
   function pgHeight(doc) {
-    // Ett ark är A4 (210 x 297 mm) och lika brett som kortet: höjden följer av bredden.
-    // Marginalerna (40 px upptill och nertill) ingår i PG_GAP, så textytan är arkets höjd minus 80 px.
-    return Math.max(300, Math.round(doc.clientWidth * 297 / 210) - 80);
+    // Ett ark är A4 (210 x 297 mm) och lika brett som kortet. Textytan är arkets höjd minus 25 mm upptill och nertill.
+    return Math.max(300, Math.round(doc.clientWidth * 297 / 210) - 2 * pgMargin(doc));
   }
-  const PG_GAP = 104, PG_BAND = 26;   // luft mellan sidorna (nedre marginal + glapp + övre marginal)
+  const PG_BAND = 26;   // grå remsa mellan arken; luften runt den är nedre och övre marginal
   function pgClear(doc) { doc.querySelectorAll('.pg-mark, .pg-flt').forEach(e => e.remove()); doc._pgKey = ''; }
   function pgFlt(doc, before, cls, h) {
     const f = document.createElement('div'); f.className = 'pg-flt' + (cls ? ' ' + cls : ''); f.contentEditable = 'false';
@@ -5659,6 +5664,7 @@
     const chip = document.getElementById('pageChip');
     if (!pgOn()) { pgClear(doc); if (chip) chip.textContent = ''; return; }
     const H = pgHeight(doc), first = doc.querySelector('.scene-block'); if (!H || !first) return;
+    const M = pgMargin(doc), PG_GAP = 2 * M + PG_BAND;
     const key = H + '|' + doc.clientWidth;
     if (doc._pgKey !== key) {                       // storlek ändrad: bygg om från början
       pgClear(doc);
@@ -5666,7 +5672,7 @@
       const t = doc.querySelector('.chapter-doc-title');
       const start = t ? t.offsetTop : top0;
       doc._pgKey = key; doc._pgH = H; doc._pgStart = start; doc._pgN = 0;
-      doc._pgH1 = H - Math.max(0, start - 40);                                  // sida 1 har större övre marginal i kortet
+      doc._pgH1 = H - Math.max(0, start - M);                                  // sida 1 har större övre marginal i kortet
       doc._pgFirst = pgFlt(doc, first, '', Math.max(0, start + doc._pgH1 - top0));   // resten av sida 1
     }
     const start = doc._pgStart;
@@ -5678,7 +5684,7 @@
       pgFlt(doc, first, 'gap', PG_GAP);
       pgFlt(doc, first, '', H);
       const m = document.createElement('div'); m.className = 'pg-mark';
-      m.style.top = (start + doc._pgH1 + (k - 1) * (H + PG_GAP) + (PG_GAP - PG_BAND) / 2) + 'px'; m.style.height = PG_BAND + 'px';
+      m.style.top = (start + doc._pgH1 + (k - 1) * (H + PG_GAP) + M) + 'px'; m.style.height = PG_BAND + 'px';
       m.innerHTML = '<span>' + asstL('Sida ', 'Page ') + (k + 1) + '</span>'; m.contentEditable = 'false';
       doc.appendChild(m); doc._pgN = k;
     }
@@ -7684,18 +7690,30 @@
     last.closest('.scene-writing-area').dispatchEvent(new Event('input', { bubbles: true }));
   }
   // Manusets stycken: indrag på första raden eller blankrad, samt radavstånd (sparas i webbläsaren)
-  function tySetPara(mode) { msDisplay.stycke = mode; saveDisplay(); }
-  function tySetLine(v) { msDisplay.radavstand = v; saveDisplay(); }
+const TY_LINES = [1, 1.1, 1.15, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2];   // som i Scrivener: 1,0 = typsnittets egen radhöjd
+  const TY_LINE_CSS = 1.2;                                                       // 1,0x motsvarar ungefär 1,2 i CSS
+  function tySetIndent(v) { msDisplay.indentCm = +v; saveDisplay(); }
+  function tySetGap(v) { msDisplay.gapEm = +v; saveDisplay(); }
+  function tySetLine(v) { msDisplay.radx = v; saveDisplay(); }
   function tySetTypo(on) { msDisplay.typografi = on; saveDisplay(); }
   function tyApplyDisplay() {
-    document.body.classList.toggle('ms-indent', msDisplay.stycke === 'indrag');
-    document.documentElement.style.setProperty('--ms-line', String(msDisplay.radavstand || 1.75));
-    document.querySelectorAll('.ty-para').forEach(el => el.classList.toggle('checked', el.dataset.v === (msDisplay.stycke || 'blankrad')));
-    document.querySelectorAll('.ty-line').forEach(el => el.classList.toggle('checked', +el.dataset.v === (msDisplay.radavstand || 1.75)));
+    // gamla inställningar: "indrag" = 1,5 em och inget avstånd, "blankrad" = en rad och inget indrag
+    if (msDisplay.indentCm == null) msDisplay.indentCm = msDisplay.stycke === 'indrag' ? 1 : 0;
+    if (msDisplay.gapEm == null) msDisplay.gapEm = msDisplay.stycke === 'indrag' ? 0 : 1;
+    if (msDisplay.radx == null) msDisplay.radx = 1.5;
+    const r = document.documentElement.style;
+    r.setProperty('--ms-line', String(+(msDisplay.radx * TY_LINE_CSS).toFixed(3)));
+    r.setProperty('--ms-indent', msDisplay.indentCm + 'cm');
+    r.setProperty('--ms-pgap', msDisplay.gapEm + 'em');
+    const ls = document.getElementById('tyLineSel');
+    if (ls) { if (!ls.options.length) ls.innerHTML = TY_LINES.map(x => '<option value="' + x + '">' + x.toFixed(x === 1.15 ? 2 : 1).replace('.', ',') + '×</option>').join(''); ls.value = String(msDisplay.radx); }
+    const is = document.getElementById('tyIndentSel'); if (is) is.value = String(msDisplay.indentCm);
+    const gs = document.getElementById('tyGapSel'); if (gs) gs.value = String(msDisplay.gapEm);
     const t = document.getElementById('tyTypo'); if (t) t.classList.toggle('checked', msDisplay.typografi !== false);
+    if (typeof pgSoon === 'function') pgSoon();
   }
   { const _sd = saveDisplay; saveDisplay = function() { _sd(); tyApplyDisplay(); }; }
-  document.addEventListener('DOMContentLoaded', tyApplyDisplay);
+    document.addEventListener('DOMContentLoaded', tyApplyDisplay);
 
   // Svensk typografi medan man skriver: ” ’ – och …
   document.addEventListener('beforeinput', e => {
@@ -9795,7 +9813,14 @@ p:first-of-type{text-indent:0;}`);
     compSel = projectData.chapters.map(() => true); compLast = -1;
     const st = compEl('compStatus');
     st.innerHTML = '<option value="">' + asstL('Alla', 'All') + '</option>' + Object.keys(STATUS_COLORS).map(k => '<option value="' + k + '">' + compEsc(STATUS_COLORS[k].label) + '</option>').join('');
+    const hadOpts = !!localStorage.getItem(COMP_STORE);
     compLoadOpts();
+    if (!hadOpts) {   // första gången: utgå från hur manuset ser ut i editorn
+      const f = compEl('compFont'); if ([...f.options].some(o => o.value === msDisplay.font)) f.value = msDisplay.font;
+      const sz = compEl('compSize'); if ([...sz.options].some(o => o.value === String(msDisplay.size))) sz.value = String(msDisplay.size);
+      const ln = compEl('compLine'); let best = null; [...ln.options].forEach(o => { if (best === null || Math.abs(+o.value - msDisplay.radx) < Math.abs(+best.value - msDisplay.radx)) best = o; }); if (best) ln.value = best.value;
+      compEl('compIndent').value = msDisplay.indentCm > 0 ? '1' : '0';
+    }
     compEl('compTitle').value = _getProjectTitle();
     compEl('compStatus').value = '';
     compRender();
@@ -9841,7 +9866,7 @@ p:first-of-type{text-indent:0;}`);
     const o = {
       chap: compVal('compOptChap'), scene: compVal('compOptScene'), sep: compVal('compSep'), status: compVal('compStatus'),
       titleOn: compVal('compTitleOn'), author: compVal('compAuthor').trim(), front: compParas(compEl('compFront').value), back: compParas(compEl('compBack').value),
-      font: compVal('compFont'), size: +compVal('compSize') || 12, line: +compVal('compLine') || 1.25, indent: compVal('compIndent') === '1',
+      font: compVal('compFont'), size: +compVal('compSize') || 12, line: +compVal('compLine') || 1.1, indent: compVal('compIndent') === '1',
       margin: +compVal('compMargin') || 25, newPage: compVal('compNewPage'), caps: compVal('compCaps'), pageNo: compVal('compPageNo')
     };
     const chapters = [];
@@ -9901,7 +9926,7 @@ p:first-of-type{text-indent:0;}`);
   }
   const COMP_FAM = { 'Garamond': '"EB Garamond",Garamond,Georgia,serif', 'Georgia': 'Georgia,serif', 'Times New Roman': '"Times New Roman",Times,serif', 'Lora': 'Lora,Georgia,serif', 'Source Serif 4': '"Source Serif 4",Georgia,serif', 'Courier': '"Courier New",Courier,monospace' };
   function compCss(o, forPrint) {
-    return 'body{font-family:' + COMP_FAM[o.font] + ';font-size:' + o.size + 'pt;line-height:' + o.line + ';max-width:36em;margin:2em auto;padding:0 1em;color:#111}' +
+    return 'body{font-family:' + COMP_FAM[o.font] + ';font-size:' + o.size + 'pt;line-height:' + (o.line * 1.2).toFixed(3) + ';max-width:36em;margin:2em auto;padding:0 1em;color:#111}' +
       '.titlepage{text-align:center;padding-top:28vh;page-break-after:always}.titlepage h1{font-size:2.3em;margin:0 0 .6em;font-weight:700}.titlepage .author{font-size:1.2em}' +
       '.front,.back{text-align:center;font-style:italic;padding-top:22vh}.front{page-break-after:always}.back{page-break-before:always}.front p,.back p{text-indent:0;margin:0 0 1em}' +
       'h2{font-size:1.5em;margin:0 0 1.2em;text-align:center;' + (o.caps ? 'text-transform:uppercase;letter-spacing:.04em;' : '') + '}h3{font-size:1.05em}' +
@@ -9996,7 +10021,7 @@ p:first-of-type{text-indent:0;}`);
     });
     if (o.back.length) add('back', 'back.xhtml', c.title, '<div class="front">' + o.back.map(t => '<p>' + compEsc(t) + '</p>').join('') + '</div>', false);
     z.file('nav.xhtml', '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><head><meta charset="UTF-8"/><title>Innehåll</title></head><body><nav epub:type="toc"><ol>' + toc.join('') + '</ol></nav></body></html>');
-    z.file('style.css', 'body{font-family:' + COMP_FAM[o.font] + ';line-height:' + o.line + ';margin:0.5em 1.2em}.titlepage{text-align:center;margin-top:30%}.titlepage h1{font-size:2em}.front{text-align:center;font-style:italic;margin-top:25%}.front p{text-indent:0;margin:0 0 1em}h2{text-align:center;margin:1.4em 0 1em' + (o.caps ? ';text-transform:uppercase' : '') + '}p{margin:0;text-indent:' + (o.indent ? '1.2em' : '0') + (o.indent ? '' : ';margin-bottom:.7em') + '}h2+p,h3+p,p.sep+p{text-indent:0}p.sep{text-align:center;text-indent:0;margin:1em 0}');
+    z.file('style.css', 'body{font-family:' + COMP_FAM[o.font] + ';line-height:' + (o.line * 1.2).toFixed(3) + ';margin:0.5em 1.2em}.titlepage{text-align:center;margin-top:30%}.titlepage h1{font-size:2em}.front{text-align:center;font-style:italic;margin-top:25%}.front p{text-indent:0;margin:0 0 1em}h2{text-align:center;margin:1.4em 0 1em' + (o.caps ? ';text-transform:uppercase' : '') + '}p{margin:0;text-indent:' + (o.indent ? '1.2em' : '0') + (o.indent ? '' : ';margin-bottom:.7em') + '}h2+p,h3+p,p.sep+p{text-indent:0}p.sep{text-align:center;text-indent:0;margin:1em 0}');
     z.file('content.opf', '<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>' + compEsc(c.title) + '</dc:title>' + (o.author ? '<dc:creator>' + compEsc(o.author) + '</dc:creator>' : '') + '<dc:language>sv</dc:language><dc:identifier id="uid">' + uuid + '</dc:identifier><meta property="dcterms:modified">' + now + '</meta></metadata><manifest>' + items.join('') + '<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="css" href="style.css" media-type="text/css"/></manifest><spine>' + spine.join('') + '</spine></package>');
     _downloadBlob(await zip.generateAsync({ type: 'blob', mimeType: 'application/epub+zip' }), c.title + '.epub');
   }
@@ -11029,7 +11054,7 @@ window.addEventListener('load', function() {
       <div class="comp-grid">
         <label>Typsnitt<select id="compFont"><option>Garamond</option><option>Georgia</option><option>Times New Roman</option><option>Lora</option><option>Source Serif 4</option><option>Courier</option></select></label>
         <label>Storlek<select id="compSize"><option>10</option><option>11</option><option selected>12</option><option>13</option><option>14</option></select></label>
-        <label>Radavstånd<select id="compLine"><option value="1">Enkelt</option><option value="1.25" selected>1,25</option><option value="1.5">1,5</option><option value="2">Dubbelt</option></select></label>
+        <label>Radavstånd<select id="compLine"><option value="1">1,0×</option><option value="1.1" selected>1,1×</option><option value="1.15">1,15×</option><option value="1.2">1,2×</option><option value="1.3">1,3×</option><option value="1.4">1,4×</option><option value="1.5">1,5×</option><option value="1.75">1,75×</option><option value="2">2,0×</option></select></label>
         <label>Indrag första raden<select id="compIndent"><option value="1">Ja</option><option value="0">Nej</option></select></label>
         <label>Marginaler<select id="compMargin"><option value="20">Smala</option><option value="25" selected>Normala</option><option value="32">Breda</option></select></label>
         <label class="chk"><input type="checkbox" id="compNewPage" checked> Nytt kapitel på ny sida</label>
