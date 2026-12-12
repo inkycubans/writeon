@@ -475,6 +475,12 @@
   .bg-chaptag-n { color: var(--text-muted); font-weight: 500; margin-left: 4px; }
   body.focus .bg-chaptag { display: none; }
 
+  /* Sidgränser i manuset */
+  .pg-mark { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed color-mix(in srgb, var(--text-muted) 55%, transparent); pointer-events: none; z-index: 2; }
+  .pg-mark span { position: absolute; right: 10px; top: -18px; font: 600 11px var(--font-ui, system-ui); color: var(--text-muted); white-space: nowrap; }
+    body.no-pagemarks .pg-mark { display: none; }
+  .page-chip { font-size: 12px; color: var(--text-muted); margin-right: 12px; white-space: nowrap; }
+  body.no-pagemarks .page-chip { display: none; }
   /* Research kopplat till ord */
   .chapter-doc { position: relative; }
   .scene-writing-area .rs-ref { text-decoration: none; border-radius: 2px; transition: background 0.15s; }
@@ -3730,6 +3736,7 @@
         <button class="nav-item nav-item-arrow" onclick="toggleNavDropdown('vyMenu')">Vy <span style="font-size:13px;opacity:0.7;">▾</span></button>
         <div class="nav-dropdown-menu" style="min-width:280px;">
           <div class="nav-dd-item" onclick="_closeDropdowns(); toggleFocusMode()">Fokusläge <span class="nav-dd-sc">Ctrl+Shift+F</span></div>
+          <div class="nav-dd-item" id="vyPages" onclick="_closeDropdowns(); pgToggle()">Visa sidgränser</div>
           <div class="nav-dd-item" onclick="_closeDropdowns(); toggleBinder()">Visa/dölj kapitellistan</div>
           <div class="nav-dd-item" onclick="_closeDropdowns(); toggleInspector()">Visa/dölj inspektören</div>
           <div class="nav-dd-item" onclick="_closeDropdowns(); switchView('writing'); toggleSynopsisPanel()">Scensynopsis bredvid manuset</div>
@@ -3743,6 +3750,7 @@
   </div>
 
   <div class="header-right">
+    <span class="page-chip" id="pageChip" title="Sida i det här kapitlet, räknat som utskriven bok"></span>
     <span class="word-count-toolbar" id="wordCountToolbar" title="Ord i aktuell scen">0 ord i scenen</span>
     <div class="pomo-widget" id="pomoWidget" title="Pomodoro-timer — klicka för att starta 25 min fokustid">
       <button class="pomo-btn" onclick="togglePomo()" id="pomoBtn"><svg class="ic" aria-hidden="true"><use href="#i-timer"/></svg></button>
@@ -5544,6 +5552,69 @@
 
     return doc;
   }
+
+  // ═══ SIDGRÄNSER: visar var en utskriven sida tar slut ═══
+  // Sidans storlek räknas som i Kompilera: A4, 25 mm marginal, 12 pt, radavstånd 1,25 (filmmanus: 55 rader).
+  function pgOn() { try { return localStorage.getItem('inkwrite_pagemarks') !== '0'; } catch (e) { return true; } }
+  function pgToggle() {
+    try { localStorage.setItem('inkwrite_pagemarks', pgOn() ? '0' : '1'); } catch (e) {}
+    pgApply(); pgRefresh();
+  }
+  function pgApply() {
+    document.body.classList.toggle('no-pagemarks', !pgOn());
+    const m = document.getElementById('vyPages'); if (m) m.textContent = (pgOn() ? '✓ ' : '') + asstL('Visa sidgränser', 'Show page breaks');
+  }
+  function pgHeight(doc) {
+    const area = doc.querySelector('.scene-writing-area'); if (!area) return 0;
+    const cs = getComputedStyle(area), f = parseFloat(cs.fontSize) || 16;
+    let lh = parseFloat(cs.lineHeight); if (!(lh > 0)) lh = f * 1.6;
+    if (document.body.classList.contains('screenplay-mode')) return Math.round(lh * 55);
+    const dcs = getComputedStyle(doc);
+    const W = doc.clientWidth - parseFloat(dcs.paddingLeft) - parseFloat(dcs.paddingRight);
+    // samma textmängd per sida som utskriften: (160 mm / 4,23 mm) × (247 mm / 5,29 mm) teckenrutor
+    return Math.round(1766 * lh * f / W);
+  }
+  function pgRefresh() {
+    const doc = document.querySelector('#pageContainer .chapter-doc'); if (!doc) return;
+    doc.querySelectorAll('.pg-mark').forEach(e => e.remove());
+    const chip = document.getElementById('pageChip');
+    if (!pgOn()) { if (chip) chip.textContent = ''; return; }
+    const H = pgHeight(doc); if (!H) return;
+    const top0 = doc.querySelector('.chapter-doc-title');
+    const start = top0 ? top0.offsetTop : parseFloat(getComputedStyle(doc).paddingTop);
+    const bottom = doc.scrollHeight - parseFloat(getComputedStyle(doc).paddingBottom) + 40;
+    let n = 1;
+    for (let y = start + H; y < bottom - 20; y += H) {
+      n++;
+      const m = document.createElement('div'); m.className = 'pg-mark'; m.style.top = y + 'px';
+      m.innerHTML = '<span>' + asstL('Sida ', 'Page ') + n + '</span>';
+      m.contentEditable = 'false'; doc.appendChild(m);
+    }
+    doc._pgH = H; doc._pgStart = start; doc._pgTotal = n;
+    pgChip();
+  }
+  function pgChip() {
+    const doc = document.querySelector('#pageContainer .chapter-doc'), chip = document.getElementById('pageChip');
+    if (!doc || !chip || !pgOn() || !doc._pgH) return;
+    const wrap = document.getElementById('canvasWrap'); if (!wrap) return;
+    const wr = wrap.getBoundingClientRect(), dr = doc.getBoundingClientRect();
+    const y = wr.top + wr.height * 0.4 - dr.top - doc._pgStart;
+    const cur = Math.min(doc._pgTotal, Math.max(1, Math.floor(y / doc._pgH) + 1));
+    chip.textContent = asstL('Sida ', 'Page ') + cur + asstL(' av ', ' of ') + doc._pgTotal;
+  }
+  let _pgT = 0;
+  function pgSoon() { cancelAnimationFrame(_pgT); _pgT = requestAnimationFrame(pgRefresh); }
+  setTimeout(function pgInit() {
+    pgApply();
+    const pc = document.getElementById('pageContainer'), wrap = document.getElementById('canvasWrap');
+    if (!pc || !wrap) return;
+    new MutationObserver(pgSoon).observe(pc, { childList: true });
+    const ro = new ResizeObserver(pgSoon); ro.observe(pc);
+    pc.addEventListener('input', pgSoon, true);
+    wrap.addEventListener('scroll', pgChip, { passive: true });
+    window.addEventListener('resize', pgSoon);
+    pgSoon();
+  }, 0);
 
   function loadChapter(chap) {
     const container = document.getElementById('pageContainer');
